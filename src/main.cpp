@@ -277,7 +277,19 @@ void connectWiFi() {
     Serial.print("WiFi OK, IP: ");
     Serial.println(WiFi.localIP());
   } else {
-    Serial.println("WiFi FAILED");
+    int status = WiFi.status();
+    int networkCount = WiFi.scanNetworks();
+    bool targetFound = false;
+    int targetRssi = 0;
+    for (int i = 0; i < networkCount; i++) {
+      if (WiFi.SSID(i) == WIFI_SSID) {
+        targetFound = true;
+        targetRssi = WiFi.RSSI(i);
+        break;
+      }
+    }
+    Serial.printf("WiFi FAILED (status %d); configured SSID %s, RSSI %d dBm\n",
+                  status, targetFound ? "found" : "not found", targetRssi);
     showMessage("WiFi failed!", "Check SSID/password");
     delay(2000);
   }
